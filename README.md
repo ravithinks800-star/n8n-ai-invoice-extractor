@@ -4,8 +4,8 @@ Extract invoice data from **PDFs and images** into **Google Sheets** using a **l
 
 Most n8n invoice templates stop at "AI reads the PDF." This one **checks the AI's work**.
 
-▶️ **Demo video:** [Watch on YouTube](YOUR_YOUTUBE_LINK)
-⬇️ **Download (free):** [Get it on Gumroad](YOUR_GUMROAD_LINK): includes the workflow, setup guide (PDF) and sample invoices
+▶️ **Demo video:** [Watch on YouTube](https://youtu.be/AujksOMsM08)
+⬇️ **Download (free):** [Get it on Gumroad](https://ravithink.gumroad.com/l/btfgi): includes the workflow, setup guide (PDF) and sample invoices
 
 ![Workflow and Google Sheets output](cover.png)
 
@@ -54,7 +54,7 @@ Most n8n invoice templates stop at "AI reads the PDF." This one **checks the AI'
 5. Connect Google Sheets + Gmail credentials, then replace `YOUR_SHEET_ID` and `YOUR_EMAIL@example.com`
 6. Upload a file from `sample-invoices/` and check your Sheet
 
-The full step-by-step guide (Docker, remote Ollama, troubleshooting, customisation) is included in the [Gumroad download](YOUR_GUMROAD_LINK).
+The full step-by-step guide (Docker, remote Ollama, troubleshooting, customisation) is included in the [Gumroad download](https://ravithink.gumroad.com/l/btfgi).
 
 ## How it works
 
@@ -76,11 +76,11 @@ This is workflow 1 of the **Finance Ops Pack** for n8n builders:
 - ⏳ Stripe payout reconciliation
 - ⏳ Month-end close summary
 
-⭐ **Star this repo** or grab the free version on [Gumroad](YOUR_GUMROAD_LINK) to get notified at launch.
+⭐ **Star this repo** or grab the free version on [Gumroad](https://ravithink.gumroad.com/l/btfgi) to get notified at launch.
 
 ## Need it set up for you?
 
-I'll install and tune it for your invoices: [Hire me on Fiverr](YOUR_FIVERR_LINK)
+I'll install and tune it for your invoices: [Hire me on Fiverr](https://www.fiverr.com/notripped/automate-invoice-and-document-data-extraction-with-ai-and-n8n)
 
 ## License
 
