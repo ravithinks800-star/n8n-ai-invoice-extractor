@@ -1,0 +1,51 @@
+AI Invoice Extractor for n8n — License Agreement
+Copyright (c) 2026 Ravi_Thinks008. All rights reserved.
+
+By downloading, importing or using this workflow and its accompanying files
+(the "Product"), you agree to the terms below.
+
+1. WHAT YOU MAY DO
+   - Use the Product for your own business or personal projects.
+   - Modify the Product in any way for your own use.
+   - Install, configure and run the Product (original or modified) for your
+     clients as part of a paid or unpaid service. Each client may keep and use
+     the installed workflow inside their own n8n instance.
+
+2. WHAT YOU MAY NOT DO
+   - Resell, sublicense, give away or publish the Product files (the .json
+     workflow, setup guide or sample files), in original or modified form,
+     as a standalone product, template, bundle or download.
+   - Upload the Product to any template marketplace, file-sharing site or
+     public repository, or include it in a template pack or library.
+   - Remove this license or claim the Product as your own original work.
+
+   "Standalone" means the workflow file itself is what is being sold or shared.
+   Delivering a working setup to a client inside their own n8n instance is
+   allowed (see section 1).
+
+3. NO WARRANTY
+   The Product is provided "as is", without warranty of any kind, express or
+   implied, including fitness for a particular purpose. AI models can misread
+   documents. You are responsible for reviewing extracted data before relying
+   on it for bookkeeping, payments, tax filings or any other purpose.
+
+4. NOT PROFESSIONAL ADVICE
+   The Product is a software tool. It is not accounting, tax, legal or
+   financial advice.
+
+5. THIRD-PARTY SERVICES
+   The Product connects to services you choose and configure (for example
+   n8n, Ollama, Google Sheets and Gmail). Your use of those services is
+   governed by their own terms. You are responsible for your own credentials,
+   data security and compliance with applicable data protection laws.
+
+6. LIMITATION OF LIABILITY
+   To the maximum extent permitted by law, the author is not liable for any
+   loss, damage or claim arising from use of the Product, including incorrect
+   data, missed or duplicate payments, or service interruptions.
+
+7. TERMINATION
+   This license ends automatically if you break any of its terms. You must
+   then stop using and delete the Product.
+
+Questions or a resale / white-label license: ravithinks800@gmail.com
