@@ -6,6 +6,9 @@ Most n8n invoice templates stop at "AI reads the PDF." This one **checks the AI'
 
 ▶️ **Demo video:** [Watch on YouTube](https://youtu.be/AujksOMsM08)
 ⬇️ **Download (free):** [Get it on Gumroad](https://ravithink.gumroad.com/l/btfgi): includes the workflow, setup guide (PDF) and sample invoices
+> ✅ **Approved on the official n8n template library:** [view on n8n.io]((https://creators.n8n.io/workflows/22646))
+> 📘 **Step-by-step setup guide + sample invoices (free):** [get it on Gumroad](https://ravithink.gumroad.com/l/btfgi?ref=github)
+> 🛠️ **Want it running on your own invoices?** [I'll set it up for you](https://www.fiverr.com/s/7jXK8NE)
 
 ![Workflow and Google Sheets output](cover.png)
 
