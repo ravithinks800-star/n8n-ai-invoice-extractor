@@ -1,0 +1,593 @@
+{
+  "name": "Invoice to Sheet – AI Extraction",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Upload invoice",
+        "formDescription": "Upload a PDF or image invoice",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Invoice",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".pdf,.png,.jpg,.jpeg",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "37edebdc-f9f8-425f-9bf2-7c60b0e6b817",
+      "name": "Invoice upload form"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $binary.Invoice.mimeType }}",
+                    "rightValue": "application/pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "8fb00113-9a3d-4afa-9a91-c8d9bbc75495"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "PDF"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ab3cc8b3-03fe-4312-b62a-de71ebe95193",
+                    "leftValue": "={{ $binary.Invoice.mimeType }}",
+                    "rightValue": "image",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Image"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "a5f86061-8b86-41aa-a071-c4b1e543609a",
+      "name": "Route by file type"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"qwen2.5vl:3b\",\n  \"stream\": false,\n  \"keep_alive\": \"30m\",\n  \"options\": { \"temperature\": 0 },\n  \"format\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"vendor_name\": { \"type\": \"string\" },\n      \"invoice_number\": { \"type\": \"string\" },\n      \"invoice_date\": { \"type\": \"string\" },\n      \"currency\": { \"type\": \"string\" },\n      \"line_items\": {\n        \"type\": \"array\",\n        \"items\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"description\": { \"type\": \"string\" },\n            \"quantity\": { \"type\": \"number\" },\n            \"unit_price\": { \"type\": \"number\" },\n            \"amount\": { \"type\": \"number\" }\n          },\n          \"required\": [\"description\", \"amount\"]\n        }\n      },\n      \"subtotal\": { \"type\": \"number\" },\n      \"tax\": { \"type\": \"number\" },\n      \"tax_rate\": { \"type\": \"number\" },\n      \"total\": { \"type\": \"number\" }\n    },\n    \"required\": [\"vendor_name\", \"invoice_number\", \"invoice_date\", \"line_items\", \"subtotal\", \"total\"]\n  },\n  \"messages\": [\n    { \"role\": \"system\", \"content\": \"You extract data from invoices. vendor_name is the business that ISSUED the invoice (the seller: usually the logo or letterhead, 'From', or the payment account name), never the customer listed under 'Bill to', 'Issued to' or 'Customer'. Copy values exactly as printed; never correct or change them, and keep leading zeros in invoice numbers. Convert the date to YYYY-MM-DD without changing the day, month or year; read dotted or slashed dates as day-month-year unless the second number is above 12. Only include rows from the item table; ignore addresses, names, emails, headers and footer text. Include every row of the item table, including the first row, even if an item code looks like the invoice number. For each row: description = the item/description column, quantity = the quantity column, unit_price = the price/rate column, amount = the row's total/amount column. If tax is shown only as a percentage, put the number in tax_rate and leave tax null. currency = ISO code from the symbol ($ = USD, ₹ = INR, € = EUR). Numbers without symbols or commas. If a field does not exist, use null.\" },\n    { \"role\": \"user\", \"content\": \"Extract the invoice fields from this image.\", \"images\": [\"{{ $json.data }}\"] }\n  ]\n}",
+        "options": {
+          "timeout": 1800000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        704,
+        112
+      ],
+      "id": "707aee65-b555-4364-a004-0743e9e6f7eb",
+      "name": "Ollama: extract from image"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"qwen2.5:3b\",\n  \"stream\": false,\n  \"keep_alive\": \"30m\",\n  \"options\": { \"temperature\": 0 },\n  \"format\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"vendor_name\": { \"type\": \"string\" },\n      \"invoice_number\": { \"type\": \"string\" },\n      \"invoice_date\": { \"type\": \"string\" },\n      \"currency\": { \"type\": \"string\" },\n      \"line_items\": {\n        \"type\": \"array\",\n        \"items\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"description\": { \"type\": \"string\" },\n            \"quantity\": { \"type\": \"number\" },\n            \"unit_price\": { \"type\": \"number\" },\n            \"amount\": { \"type\": \"number\" }\n          },\n          \"required\": [\"description\", \"amount\"]\n        }\n      },\n      \"subtotal\": { \"type\": \"number\" },\n      \"tax\": { \"type\": \"number\" },\n      \"tax_rate\": { \"type\": \"number\" },\n      \"total\": { \"type\": \"number\" }\n    },\n    \"required\": [\"vendor_name\", \"invoice_number\", \"invoice_date\", \"line_items\", \"subtotal\", \"total\"]\n  },\n  \"messages\": [\n    { \"role\": \"system\", \"content\": \"You extract data from invoices. vendor_name is the business that ISSUED the invoice (the seller: usually the logo or letterhead, 'From', or the payment account name), never the customer listed under 'Bill to', 'Issued to' or 'Customer'. Copy values exactly as printed; never correct or change them, and keep leading zeros in invoice numbers. Convert the date to YYYY-MM-DD without changing the day, month or year; read dotted or slashed dates as day-month-year unless the second number is above 12. Only include rows from the item table; ignore addresses, names, emails, headers and footer text. Include every row of the item table, including the first row, even if an item code looks like the invoice number. The text may be out of order: match each description with its own rate, quantity and total so that quantity × unit_price = amount. For each row: description = the item/description column, quantity = the quantity column, unit_price = the price/rate column, amount = the row's total/amount column. If tax is shown only as a percentage, put the number in tax_rate and leave tax null. currency = ISO code from the symbol ($ = USD, ₹ = INR, € = EUR). Numbers without symbols or commas. If a field does not exist, use null.\" },\n    { \"role\": \"user\", \"content\": {{ JSON.stringify(\"Invoice text:\\n\" + $json.text) }} }\n  ]\n}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        640,
+        -96
+      ],
+      "id": "af2e68e3-c495-4ca2-95a1-013849482281",
+      "name": "Ollama: extract from PDF text"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(i => {\n  const d = i.json;\n  const issues = [];   // problems -> \"Needs review\"\n  const info = [];     // FYI notes -> don't change status\n\n  // Parsing failed upstream\n  if (d._error) issues.push(d._error);\n\n  // Issues flagged in Parse JSON (e.g. vendor looks like the customer)\n  if (Array.isArray(d._issues)) issues.push(...d._issues);\n\n  // Required fields\n  for (const f of ['vendor_name', 'invoice_number', 'invoice_date', 'total']) {\n    if (d[f] == null || d[f] === '') issues.push(`missing ${f}`);\n  }\n\n  // Per-row check: quantity × unit_price should equal amount\n  const lines = Array.isArray(d.line_items) ? d.line_items : [];\n  lines.forEach((x, k) => {\n    if (x.quantity != null && x.unit_price != null && x.amount != null &&\n        Math.abs(x.quantity * x.unit_price - x.amount) > 1) {\n      issues.push(`row ${k + 1} \"${x.description}\": ${x.quantity} × ${x.unit_price} ≠ ${x.amount}`);\n    }\n  });\n\n  // Totals checks\n  const lineSum = lines.reduce((s, x) => s + (Number(x.amount) || 0), 0);\n  const subtotal = d.subtotal != null ? Number(d.subtotal) : (lines.length ? lineSum : null);\n  const tax = Number(d.tax) || 0;\n\n  if (subtotal == null) issues.push('no line items or subtotal extracted');\n  if (lines.length && d.subtotal != null && Math.abs(lineSum - subtotal) > 1)\n    issues.push(`line items (${lineSum}) ≠ subtotal (${subtotal})`);\n  if (d.total != null && subtotal != null && Math.abs(subtotal + tax - d.total) > 1)\n    issues.push(`subtotal + tax (${subtotal + tax}) ≠ total (${d.total})`);\n\n  // Format checks\n  if (d.invoice_date && !/^\\d{4}-\\d{2}-\\d{2}$/.test(d.invoice_date))\n    issues.push('date not in YYYY-MM-DD');\n  if (!d.currency) issues.push('missing currency');\n\n  // FYI: rows the code recovered from the PDF text\n  if (Array.isArray(d._recovered) && d._recovered.length)\n    info.push(`auto-recovered row(s): ${d._recovered.join(', ')}`);\n\n  return {\n    json: {\n      processed_at: new Date().toISOString(),\n      vendor_name: d.vendor_name ?? '',\n      invoice_number: d.invoice_number ?? '',\n      invoice_date: d.invoice_date ?? '',\n      currency: d.currency ?? '',\n      subtotal: d.subtotal ?? '',\n      tax: d.tax ?? '',\n      total: d.total ?? '',\n      line_items: JSON.stringify(lines),\n      status: issues.length ? 'Needs review' : 'OK',\n      notes: [...issues, ...info].join('; ')\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1152,
+        112
+      ],
+      "id": "068bf8d7-5975-4738-88e9-ec10ef4ada1b",
+      "name": "Validate invoice"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "processed_at",
+              "displayName": "processed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "vendor_name",
+              "displayName": "vendor_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "invoice_date",
+              "displayName": "invoice_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "subtotal",
+              "displayName": "subtotal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tax",
+              "displayName": "tax",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "total",
+              "displayName": "total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "line_items",
+              "displayName": "line_items",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1376,
+        112
+      ],
+      "id": "82752a02-aaac-487d-aa7b-839ecc2094bd",
+      "name": "Save to Google Sheets"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a9df469f-abed-40da-922a-816a3bbe11c0",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "Needs review",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1552,
+        112
+      ],
+      "id": "6c994aaf-9e23-48fd-8827-704aa86eefd7",
+      "name": "Needs review?"
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL@example.com",
+        "subject": "=Invoice needs review: {{ $json.vendor_name }} #{{ $json.invoice_number }}",
+        "message": "=Issues: {{ $json.notes }} — Total: {{ $json.total }} {{ $json.currency }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1808,
+        16
+      ],
+      "id": "37c4863d-ad80-48b4-822b-4282ac248067",
+      "name": "Email review alert"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ⚠️ Set this to YOUR PDF extraction node's exact name (type $(' to see the list)\nconst PDF_NODE = 'Extract from PDF';\n\nreturn items.map(i => {\n  // 1. Parse the model's reply safely\n  let d;\n  try {\n    d = JSON.parse(i.json.message.content);\n  } catch (e) {\n    return { json: { _error: 'model returned invalid JSON' } };\n  }\n\n  // Raw PDF text (empty on the image path)\n  let raw = '';\n  try { raw = $(PDF_NODE).first().json.text || ''; } catch (e) {}\n\n  const issues = [];\n\n  // 2. Clean number fields (handles \"140.00\", \"$140\", \"10%\", \"1,200\", null)\n  const num = v => {\n    if (v == null || v === '') return null;\n    const n = Number(String(v).replace(/[^0-9.\\-]/g, ''));\n    return isNaN(n) ? null : n;\n  };\n  d.subtotal = num(d.subtotal);\n  d.tax = num(d.tax);\n  d.tax_rate = num(d.tax_rate);\n  d.total = num(d.total);\n\n  // 3. Tax fallbacks\n  // 3a. Model missed the tax amount -> read it from a \"Tax ... $7.00\" line in the PDF text\n  if (d.tax == null && raw) {\n    const m = raw.match(/\\b(?:tax|gst|vat|igst|cgst|sgst)\\b[^\\n]*?[$₹€£]\\s?([\\d,]+(?:\\.\\d+)?)/i);\n    if (m) d.tax = num(m[1]);\n  }\n  // 3b. Model missed the rate -> read \"Tax (5%)\" or \"GST 18%\" from the PDF text\n  if (d.tax_rate == null && raw) {\n    const m = raw.match(/\\b(?:tax|gst|vat)\\b[^\\n]*?(\\d+(?:\\.\\d+)?)\\s*%/i);\n    if (m) d.tax_rate = num(m[1]);\n  }\n  // 3c. Only a percentage is known -> calculate the amount\n  if (d.tax == null && d.tax_rate != null && d.subtotal != null) {\n    d.tax = Math.round(d.subtotal * d.tax_rate) / 100;\n  }\n\n  // 4. Clean line items and drop junk rows (addresses etc. come back with amount 0)\n  let lines = (Array.isArray(d.line_items) ? d.line_items : [])\n    .map(x => ({\n      description: x.description ?? '',\n      quantity: num(x.quantity),\n      unit_price: num(x.unit_price),\n      amount: num(x.amount)\n    }))\n    .filter(x => x.amount != null && x.amount > 0);\n\n  // 5. If the model put the PRICE column into 'amount', detect and repair it\n  const noUnit = lines.length && lines.every(x => x.unit_price == null);\n  if (noUnit && d.subtotal != null) {\n    const asIs   = lines.reduce((s, x) => s + x.amount, 0);\n    const asUnit = lines.reduce((s, x) => s + x.amount * (x.quantity || 1), 0);\n    if (Math.abs(asUnit - d.subtotal) < Math.abs(asIs - d.subtotal)) {\n      lines = lines.map(x => ({\n        ...x,\n        unit_price: x.amount,\n        amount: x.amount * (x.quantity || 1)\n      }));\n    }\n  }\n\n  // 6. Recover rows the model missed (PDF only): fill the gap between rows and subtotal\n  //    Handles spaced text (\"Hashtag Research 50 1 $50\") and glued text (\"Hashtag Research1$5050\")\n  const recovered = [];\n  if (raw && d.subtotal != null) {\n    let gap = d.subtotal - lines.reduce((s, x) => s + x.amount, 0);\n    const close = (a, b) => Math.abs(a - b) <= 0.01;\n    const norm = s => String(s).toLowerCase().replace(/\\s+/g, ' ').trim();\n    const known = new Set(lines.map(x => norm(x.description)));\n    // description ... optional numbers (spaces optional) ... currency symbol ... digits\n    const rowRe = /^(.*[A-Za-z)\\]])\\s*([\\d.,\\s]*?)\\s*[$₹€£]\\s?([\\d.,]+)$/;\n\n    for (const ln of raw.split('\\n')) {\n      if (gap <= 0.01) break;\n      const m = ln.trim().match(rowRe);\n      if (!m) continue;\n\n      const desc = m[1].trim();\n      if (/sub\\s*total|total|tax|amount due|balance|discount|shipping/i.test(desc)) continue;\n      if (known.has(norm(desc))) continue;\n\n      const nums = m[2].trim() ? m[2].trim().split(/\\s+/).map(num).filter(n => n != null) : [];\n      const qty = nums.length === 1 ? nums[0] : null;\n      const digits = m[3].replace(/,/g, '');\n\n      // Try every split of the trailing digits: amount = prefix, rate = leftover\n      let pick = null;\n      for (let k = 1; k <= digits.length; k++) {\n        const amt = num(digits.slice(0, k));\n        const rest = num(digits.slice(k));\n        if (amt == null || amt <= 0 || amt > gap + 0.01) continue;\n        const fitsGap = close(amt, gap);\n        const fitsRate = qty != null && rest != null && close(qty * rest, amt);\n        const score = (fitsGap ? 2 : 0) + (fitsRate ? 1 : 0);\n        if (score > 0 && (!pick || score > pick.score)) pick = { amt, rest, fitsRate, score };\n      }\n      if (!pick) continue;\n\n      let quantity = null, unit_price = null;\n      if (nums.length === 2 && close(nums[0] * nums[1], pick.amt)) {\n        quantity = Math.min(nums[0], nums[1]);\n        unit_price = Math.max(nums[0], nums[1]);\n      } else if (qty != null && qty > 0) {\n        quantity = qty;\n        unit_price = pick.fitsRate ? pick.rest : pick.amt / qty;\n      }\n\n      lines.push({ description: desc, quantity, unit_price, amount: pick.amt });\n      known.add(norm(desc));\n      recovered.push(desc);\n      gap -= pick.amt;\n    }\n  }\n\n  // 7. Currency fallback: detect from the raw PDF text if the model left it empty\n  if (!d.currency && raw) {\n    if (/₹|\\bRs\\.?\\s|\\bINR\\b/.test(raw)) d.currency = 'INR';\n    else if (/€|\\bEUR\\b/.test(raw)) d.currency = 'EUR';\n    else if (/£|\\bGBP\\b/.test(raw)) d.currency = 'GBP';\n    else if (/\\$|\\bUSD\\b/.test(raw)) d.currency = 'USD';\n  }\n\n  // 8. Invoice number: restore exactly as printed (e.g. keep leading zeros)\n  if (raw) {\n    const m = raw.match(/invoice\\s*(?:no\\.?|number|#)\\s*:?\\s*([A-Za-z0-9][A-Za-z0-9\\-\\/]*)/i);\n    if (m) {\n      const printed = m[1];\n      const strip = s => String(s).replace(/^0+/, '');\n      if (!d.invoice_number || strip(printed) === strip(d.invoice_number)) {\n        d.invoice_number = printed;\n      }\n    }\n  }\n\n  // 9. Vendor check: flag if the \"vendor\" appears in the customer block\n  if (raw && d.vendor_name) {\n    const block = raw.match(/(?:bill(?:ed)?\\s*to|issued\\s*to|customer|sold\\s*to)\\s*:?\\s*([\\s\\S]{0,200})/i);\n    if (block) {\n      const customerPart = block[1].split(/bill\\s*from|from\\s*:|ship\\s*to|invoice|date|payment/i)[0];\n      if (customerPart.toLowerCase().includes(String(d.vendor_name).toLowerCase())) {\n        issues.push(`vendor \"${d.vendor_name}\" looks like the customer`);\n      }\n    }\n  }\n\n  d.line_items = lines;\n  d._recovered = recovered;\n  d._issues = issues;\n  return { json: d };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        928,
+        112
+      ],
+      "id": "d12c4db5-ee69-4459-aa7f-c2412a28215d",
+      "name": "Parse & repair AI output"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "Invoice",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        -96
+      ],
+      "id": "c5a5b136-dc75-4305-a22a-84707698cdbf",
+      "name": "Extract from PDF"
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "binaryPropertyName": "Invoice",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        112
+      ],
+      "id": "809eb093-074b-45aa-975b-0b9f620703d3",
+      "name": "Convert image to Base64"
+    },
+    {
+      "parameters": {
+        "content": "## AI Invoice Extractor with local AI + auto-validation\n\nUpload a PDF or image invoice, extract its data with a **local AI model (Ollama)**, check the numbers, and save every invoice to Google Sheets as **OK** or **Needs review**, with an email alert for problems.\n\n### Who is this for\nFreelancers, small finance teams and automation builders who want invoice data entry automated **without sending invoices to a cloud AI** or paying per-invoice API costs.\n\n### How it works\n1. A form accepts a PDF, PNG or JPG invoice\n2. PDFs are converted to text and read by `qwen2.5:3b`; images are read by the vision model `qwen2.5vl:3b`\n3. The AI output is cleaned and repaired (numbers, tax, missed rows, invoice number, currency)\n4. Validation checks required fields, qty × price, line items vs subtotal, subtotal + tax vs total, date format and vendor vs customer\n5. The row is saved to Google Sheets; if it needs review, you get an email with the reasons\n\n### Setup\n1. Install Ollama and run `ollama pull qwen2.5:3b` and `ollama pull qwen2.5vl:3b`\n2. **n8n in Docker:** change both Ollama URLs to `http://host.docker.internal:11434/api/chat`\n3. Create a Google Sheet with headers: `processed_at, vendor_name, invoice_number, invoice_date, currency, subtotal, tax, total, line_items, status, notes`\n4. Connect Google Sheets and Gmail credentials\n5. Set your Sheet ID in **Save to Google Sheets** and your email in **Email review alert**\n6. Submit a test invoice through the form\n\n### Requirements\nSelf-hosted n8n, Ollama, Google account. **n8n Cloud** cannot reach a local Ollama server; use a reachable Ollama instance or swap in another model provider.\n\n### Customize\nUse a larger model (e.g. `qwen2.5vl:7b`) for better accuracy, change the ±1 tolerance in **Validate invoice**, or replace Google Sheets with Airtable or a database.",
+        "height": 900,
+        "width": 560
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        -420
+      ],
+      "id": "12be63f0-aba0-4736-894b-65544d22c8ca",
+      "name": "Overview"
+    },
+    {
+      "parameters": {
+        "content": "### 1. Upload & route\nForm accepts PDF/PNG/JPG. **Route by file type** sends PDFs to text extraction and images to Base64 conversion.",
+        "height": 180,
+        "width": 440,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -260
+      ],
+      "id": "14047a1d-9a0f-45a4-97ed-f43d835dc55a",
+      "name": "Section: input"
+    },
+    {
+      "parameters": {
+        "content": "### 2. Local AI extraction (Ollama)\nTop: PDF text → `qwen2.5:3b`. Bottom: image → `qwen2.5vl:3b` (slow on CPU; 30-min timeout).\nBoth return structured JSON via Ollama's `format` schema.\n⚠️ Keep the node name **Extract from PDF**: the parse step reads its text by name.",
+        "height": 220,
+        "width": 500,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        420,
+        -300
+      ],
+      "id": "388d9eb2-a93d-4f86-b38d-a7b2a0aa7a13",
+      "name": "Section: AI"
+    },
+    {
+      "parameters": {
+        "content": "### 3. Repair & validate\n**Parse & repair** fixes numbers, tax, missed rows, invoice number and currency. **Validate invoice** sets status to OK or Needs review and writes reasons to `notes`.",
+        "height": 180,
+        "width": 460,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        900,
+        -120
+      ],
+      "id": "ad9d20b4-a192-4190-88a5-6a8a78c1aeb0",
+      "name": "Section: validate"
+    },
+    {
+      "parameters": {
+        "content": "### 4. Save & alert\nAppends a row to Google Sheets. Invoices marked **Needs review** trigger an email.\nSet your Sheet ID and email address here.",
+        "height": 170,
+        "width": 480,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1340,
+        300
+      ],
+      "id": "96d1b301-e292-4ae8-8529-3496488b7e97",
+      "name": "Section: output"
+    }
+  ],
+  "connections": {
+    "Invoice upload form": {
+      "main": [
+        [
+          {
+            "node": "Route by file type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by file type": {
+      "main": [
+        [
+          {
+            "node": "Extract from PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Convert image to Base64",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama: extract from image": {
+      "main": [
+        [
+          {
+            "node": "Parse & repair AI output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate invoice": {
+      "main": [
+        [
+          {
+            "node": "Save to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Needs review?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs review?": {
+      "main": [
+        [
+          {
+            "node": "Email review alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama: extract from PDF text": {
+      "main": [
+        [
+          {
+            "node": "Parse & repair AI output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse & repair AI output": {
+      "main": [
+        [
+          {
+            "node": "Validate invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from PDF": {
+      "main": [
+        [
+          {
+            "node": "Ollama: extract from PDF text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert image to Base64": {
+      "main": [
+        [
+          {
+            "node": "Ollama: extract from image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "tags": []
+}
