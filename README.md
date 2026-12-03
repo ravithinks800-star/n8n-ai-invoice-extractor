@@ -86,7 +86,7 @@ Workflows 1–2 are available now in the **Finance Ops Pack (Early Access)**, an
 
 ## Next step: post to QuickBooks
 
-This free workflow extracts and validates invoices. To post approved ones to QuickBooks as bills automatically, get the **Finance Ops Pack (Early Access)**: https://ravithink.gumroad.com/l/ksyze?ref=github
+This free workflow extracts and validates invoices. To post approved ones to QuickBooks as bills automatically, get the [Finance Ops Pack (Early Access)](https://ravithink.gumroad.com/l/ksyze?ref=github)
 
 ## Need it set up for you?
 
