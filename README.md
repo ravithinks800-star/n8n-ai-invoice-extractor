@@ -11,6 +11,9 @@ Most n8n invoice templates stop at "AI reads the PDF." This one **checks the AI'
 
 ![Workflow and Google Sheets output](cover.png)
 
+> **Want the next step?** The paid **Finance Ops Pack (Early Access)** adds workflow 2: approved invoices → QuickBooks bills, with duplicate checks, currency/discount blocking and error logging back to your Sheet. You also get every future workflow (overdue reminders, Stripe reconciliation, month-end summary) as free updates.
+> 👉 https://ravithink.gumroad.com/l/ksyze?ref=github
+
 ---
 
 ## What it does
