@@ -83,6 +83,10 @@ This is workflow 1 of the **Finance Ops Pack** for n8n builders:
 
 Get the free version on [Gumroad](https://ravithink.gumroad.com/l/btfgi?ref=github) to be notified when the full Pack launches.
 
+## Next step: post to QuickBooks
+
+This free workflow extracts and validates invoices. To post approved ones to QuickBooks as bills automatically, get the **Finance Ops Pack (Early Access)**: https://ravithink.gumroad.com/l/ksyze?ref=github
+
 ## Need it set up for you?
 
 I'll install and tune it for your invoices: [hire me on Fiverr](https://www.fiverr.com/s/7jXK8NE)
