@@ -9,7 +9,8 @@ Most n8n invoice templates stop at "AI reads the PDF." This one **checks the AI'
 > 🛠️ **Want it running on your own invoices?** [I'll set it up for you](https://www.fiverr.com/s/7jXK8NE)
 > ▶️ **Demo video:** [watch on YouTube](https://youtu.be/AujksOMsM08)
 
-![Workflow and Google Sheets output](cover.png)
+![Workflow and Google Sheets output]<img width="2048" height="1152" alt="FinOps (1)" src="https://github.com/user-attachments/assets/6cd98ece-6c3e-4681-8959-f1941e3f9f0f" />
+
 
 > **Want the next step?** The paid **Finance Ops Pack (Early Access)** adds workflow 2: approved invoices → QuickBooks bills, with duplicate checks, currency/discount blocking and error logging back to your Sheet. You also get every future workflow (overdue reminders, Stripe reconciliation, month-end summary) as free updates.
 > 👉 https://ravithink.gumroad.com/l/ksyze?ref=github
