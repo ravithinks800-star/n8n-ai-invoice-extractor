@@ -9,6 +9,8 @@ Most n8n invoice templates stop at "AI reads the PDF." This one **checks the AI'
 > 🛠️ **Want it running on your own invoices?** [I'll set it up for you](https://www.fiverr.com/s/7jXK8NE)
 > ▶️ **Demo video:** [watch on YouTube](https://youtu.be/AujksOMsM08)
 
+**Videos:** [Watch the 7-min walkthrough (workflow 1)](<https://youtu.be/bW4k9qEZYXs>) · [Approved invoices → QuickBooks bills (workflow 2)](<https://youtu.be/lHlkoGMJMWw>)
+
 <img width="2048" height="1152" alt="FinOps (1)" src="https://github.com/user-attachments/assets/6cd98ece-6c3e-4681-8959-f1941e3f9f0f" />
 
 
