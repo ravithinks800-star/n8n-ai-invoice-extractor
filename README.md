@@ -4,9 +4,9 @@ Extract invoice data from **PDFs and images** into **Google Sheets** using a **l
 
 Most n8n invoice templates stop at "AI reads the PDF." This one **checks the AI's work**.
 
-> ✅ **Approved on the official n8n template library:** [view on n8n.io](https://n8n.io/workflows/22646)
-> 📘 **Step-by-step setup guide + sample invoices (free):** [get it on Gumroad](https://ravithink.gumroad.com/l/btfgi?ref=github)
-> 🛠️ **Want it running on your own invoices?** [I'll set it up for you](https://www.fiverr.com/s/7jXK8NE)
+> ✅ **Approved on the official n8n template library:** [view on n8n.io](https://n8n.io/workflows/22646)<br>
+> 📘 **Step-by-step setup guide + sample invoices (free):** [get it on Gumroad](https://ravithink.gumroad.com/l/btfgi?ref=github)<br>
+> 🛠️ **Want it running on your own invoices?** [I'll set it up for you](https://www.fiverr.com/notripped/automate-invoice-and-document-data-extraction-with-ai-and-n8n)<br>
 > ▶️ **Demo video:** [watch on YouTube](https://youtu.be/AujksOMsM08)
 
 **Videos:** [Watch the 7-min walkthrough (workflow 1)](<https://youtu.be/bW4k9qEZYXs>) · [Approved invoices → QuickBooks bills (workflow 2)](<https://youtu.be/lHlkoGMJMWw>)
@@ -14,7 +14,7 @@ Most n8n invoice templates stop at "AI reads the PDF." This one **checks the AI'
 <img width="2048" height="1152" alt="FinOps (1)" src="https://github.com/user-attachments/assets/6cd98ece-6c3e-4681-8959-f1941e3f9f0f" />
 
 
-> **Want the next step?** The paid **Finance Ops Pack (Early Access)** adds workflow 2: approved invoices → QuickBooks bills, with duplicate checks, currency/discount blocking and error logging back to your Sheet. You also get every future workflow (overdue reminders, Stripe reconciliation, month-end summary) as free updates.
+> **Want the next step?** The paid **Finance Ops Pack (Early Access)** adds workflow 2: approved invoices → QuickBooks bills, with duplicate checks, currency/discount blocking and error logging back to your Sheet, plus workflow 3: overdue invoice reminders with escalation. Setup guides and test data for each. Stripe reconciliation and a month-end summary come as free updates.
 > 👉 https://ravithink.gumroad.com/l/ksyze?ref=github
 
 ---
@@ -53,14 +53,14 @@ Most n8n invoice templates stop at "AI reads the PDF." This one **checks the AI'
 ## Quick start
 
 1. Install Ollama and pull the two models (above)
-2. In n8n: **Workflows → Import from File** → `invoice-extractor.json`
+2. In n8n: **Workflows → Import from File** → `workflow-1-invoice-extractor.json`
 3. **Running n8n in Docker?** Change both Ollama URLs to `http://host.docker.internal:11434/api/chat`
 4. Create a Google Sheet with these headers in row 1:
    ```
    processed_at | vendor_name | invoice_number | invoice_date | currency | subtotal | tax | total | line_items | status | notes
    ```
 5. Connect Google Sheets + Gmail credentials, then replace `YOUR_SHEET_ID` and `YOUR_EMAIL@example.com` in the workflow
-6. Upload one of the sample invoices from the `sample-invoices/` folder and check your Sheet
+6. Upload one of the sample invoices in this repo (e.g. `WrongSUb.pdf` should come out as Needs review) and check your Sheet
 
 The full step-by-step guide (Docker, remote Ollama, troubleshooting, customisation) is free on [Gumroad](https://ravithink.gumroad.com/l/btfgi?ref=github).
 
@@ -80,11 +80,11 @@ This is workflow 1 of the **Finance Ops Pack** for n8n builders:
 
 - ✅ AI Invoice Extractor (this repo)
 - ✅ Approved invoices → bills in QuickBooks Online, with vendor matching and duplicate protection
-- ⏳ Overdue invoice reminders with escalation
+- ✅ Overdue invoice reminders with escalation
 - ⏳ Stripe payout reconciliation
 - ⏳ Month-end close summary
 
-Workflows 1–2 are available now in the **Finance Ops Pack (Early Access)**, and 3–5 come as free updates: [Workflow Pack](https://ravithink.gumroad.com/l/ksyze?ref=github)
+Workflows 1–3 are available now in the **Finance Ops Pack (Early Access)**, and 4–5 come as free updates: [Workflow Pack](https://ravithink.gumroad.com/l/ksyze?ref=github)
 
 ## Next step: post to QuickBooks
 
@@ -92,7 +92,7 @@ This free workflow extracts and validates invoices. To post approved ones to Qui
 
 ## Need it set up for you?
 
-I'll install and tune it for your invoices: [hire me on Fiverr](https://www.fiverr.com/s/7jXK8NE)
+I'll install and tune it for your invoices: [hire me on Fiverr](https://www.fiverr.com/notripped/automate-invoice-and-document-data-extraction-with-ai-and-n8n)
 
 ## License
 
