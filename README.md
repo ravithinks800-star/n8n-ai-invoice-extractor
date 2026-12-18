@@ -6,7 +6,7 @@ Most n8n invoice templates stop at "AI reads the PDF." This one **checks the AI'
 
 > ✅ **Approved on the official n8n template library:** [view on n8n.io](https://n8n.io/workflows/22646)<br>
 > 📘 **Step-by-step setup guide + sample invoices (free):** [get it on Gumroad](https://ravithink.gumroad.com/l/btfgi?ref=github)<br>
-> 🛠️ **Want it running on your own invoices?** [I'll set it up for you](https://www.fiverr.com/notripped/automate-invoice-and-document-data-extraction-with-ai-and-n8n)<br>
+> 🛠️ **Want it running on your own invoices?** [Get the Pack with live setup](https://ravithink.gumroad.com/l/ksyze?ref=github): I'll set it up with you on a screen-share<br>
 > ▶️ **Demo video:** [watch on YouTube](https://youtu.be/AujksOMsM08)
 
 **Videos:** [Watch the 7-min walkthrough (workflow 1)](<https://youtu.be/bW4k9qEZYXs>) · [Approved invoices → QuickBooks bills (workflow 2)](<https://youtu.be/lHlkoGMJMWw>)
@@ -92,7 +92,7 @@ This free workflow extracts and validates invoices. To post approved ones to Qui
 
 ## Need it set up for you?
 
-I'll install and tune it for your invoices: [hire me on Fiverr](https://www.fiverr.com/notripped/automate-invoice-and-document-data-extraction-with-ai-and-n8n)
+Choose **"Pack + live setup"** on the [Finance Ops Pack page](https://ravithink.gumroad.com/l/ksyze?ref=github): I'll set it up with you on a live screen-share (you enter your own credentials) and test it on your invoices. Questions: ravithinks800@gmail.com
 
 ## License
 
