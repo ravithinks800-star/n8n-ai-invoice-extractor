@@ -88,6 +88,10 @@ All three are available now in the **Finance Ops Pack (Early Access)**: [Workflo
 
 This free workflow extracts and validates invoices. To post approved ones to QuickBooks as bills automatically, get the [Finance Ops Pack (Early Access)](https://ravithink.gumroad.com/l/ksyze?ref=github)
 
+## Practice: catch a duplicate bill
+
+A small free workflow that shows how a QuickBooks duplicate check can miss a bill, and how to fix it: [n8n-quickbooks-duplicate-check](https://github.com/ravithinks800-star/n8n-quickbooks-duplicate-check)
+
 ## Need help setting it up?
 
 Choose the email setup help option on the [Finance Ops Pack page](https://ravithink.gumroad.com/l/ksyze?ref=github): for 14 days, I'll answer your setup questions by email within 2 working days. Questions before you buy: ravithinks800@gmail.com
